@@ -1,0 +1,203 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+  BACKEND_IMAGE_NAME: ${{ github.repository }}-backend
+  FRONTEND_IMAGE_NAME: ${{ github.repository }}-frontend
+
+jobs:
+  # Job 1: Chạy kiểm thử và lint
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: app_user
+          POSTGRES_PASSWORD: app_password
+          POSTGRES_DB: gitmonitor
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app_user -d gitmonitor"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      # ---------- Backend test ----------
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio httpx
+
+      - name: Run backend tests
+        working-directory: ./backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          DATABASE_URL: postgresql+asyncpg://app_user:app_password@localhost:5432/gitmonitor
+          SECRET_KEY: test-secret-key
+          GITHUB_TOKEN_ENCRYPTION_KEY: dGVzdC1rZXktbm90LWZvci1wcm9kdWN0aW9uLXVzZSE=
+          TZ: Asia/Ho_Chi_Minh
+          ENV: test
+        run: |
+          pytest tests/ -v
+
+      # ---------- Frontend test ----------
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Run frontend lint
+        working-directory: ./frontend
+        run: npm run lint
+
+      - name: Run frontend build check
+        working-directory: ./frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000
+        run: npm run build
+
+  # Job 2: Build Docker images và push lên Container Registry
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for backend
+        id: meta_backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Extract metadata for frontend
+        id: meta_frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./backend/Dockerfile
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.meta_backend.outputs.tags }}
+          labels: ${{ steps.meta_backend.outputs.labels }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: ${{ github.event_name == 'push' }}
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000' }}
+          tags: ${{ steps.meta_frontend.outputs.tags }}
+          labels: ${{ steps.meta_frontend.outputs.labels }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+
+  # Job 3: Triển khai lên Cloud platform
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_CLOUD_DEPLOY == 'true'
+    environment: production
+    timeout-minutes: 30
+
+    steps:
+      - name: Validate cloud provider
+        env:
+          CLOUD_PROVIDER: ${{ vars.CLOUD_PROVIDER }}
+        run: |
+          case "$CLOUD_PROVIDER" in
+            railway|render) ;;
+            *) echo "::error::Set CLOUD_PROVIDER to railway or render."; exit 1 ;;
+          esac
+
+      - name: Checkout code
+        if: vars.CLOUD_PROVIDER == 'railway'
+        uses: actions/checkout@v4
+
+      - name: Deploy backend and frontend to Railway
+        if: vars.CLOUD_PROVIDER == 'railway'
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_BACKEND_SERVICE: ${{ vars.RAILWAY_BACKEND_SERVICE }}
+          RAILWAY_FRONTEND_SERVICE: ${{ vars.RAILWAY_FRONTEND_SERVICE }}
+        run: |
+          : "${RAILWAY_TOKEN:?RAILWAY_TOKEN secret is required}"
+          : "${RAILWAY_BACKEND_SERVICE:?RAILWAY_BACKEND_SERVICE variable is required}"
+          : "${RAILWAY_FRONTEND_SERVICE:?RAILWAY_FRONTEND_SERVICE variable is required}"
+          npm install -g @railway/cli
+          railway up --ci --service "$RAILWAY_BACKEND_SERVICE"
+          railway up --ci --service "$RAILWAY_FRONTEND_SERVICE"
+
+      - name: Trigger backend and frontend deploys on Render
+        if: vars.CLOUD_PROVIDER == 'render'
+        env:
+          RENDER_BACKEND_HOOK_URL: ${{ secrets.RENDER_BACKEND_HOOK_URL }}
+          RENDER_FRONTEND_HOOK_URL: ${{ secrets.RENDER_FRONTEND_HOOK_URL }}
+        run: |
+          : "${RENDER_BACKEND_HOOK_URL:?RENDER_BACKEND_HOOK_URL secret is required}"
+          : "${RENDER_FRONTEND_HOOK_URL:?RENDER_FRONTEND_HOOK_URL secret is required}"
+          curl --fail --silent --show-error --max-time 30 --output /dev/null \
+            --request POST "${RENDER_BACKEND_HOOK_URL}&ref=${GITHUB_SHA}"
+          curl --fail --silent --show-error --max-time 30 --output /dev/null \
+            --request POST "${RENDER_FRONTEND_HOOK_URL}&ref=${GITHUB_SHA}"

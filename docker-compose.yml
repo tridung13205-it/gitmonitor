@@ -1,0 +1,70 @@
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: gitmonitor_db
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+      POSTGRES_DB: gitmonitor
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - gitmonitor_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d gitmonitor"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Backend API (FastAPI)
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: gitmonitor_backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://app_user:app_password@db:5432/gitmonitor
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production-min-32-chars}
+      GITHUB_TOKEN_ENCRYPTION_KEY: ${GITHUB_TOKEN_ENCRYPTION_KEY:-change-me-fernet-key-base64}
+      TZ: Asia/Ho_Chi_Minh
+      ENV: development
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./analysis:/app/analysis
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - gitmonitor_network
+    restart: unless-stopped
+
+  # Frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    container_name: gitmonitor_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - gitmonitor_network
+    restart: unless-stopped
+
+networks:
+  gitmonitor_network:
+    driver: bridge
+
+volumes:
+  postgres_data:

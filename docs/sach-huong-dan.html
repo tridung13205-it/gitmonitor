@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sách hướng dẫn sử dụng đồ án GitHub Group Monitor — Nhóm 25</title>
+  <style>
+    :root { color-scheme: light; --ink: #18283c; --muted: #40546b; --blue: #174d79; --line: #cbd7e2; --paper: #fff; }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1rem; }
+    body { margin: 0; background: #edf2f6; color: var(--ink); font: 1rem/1.65 system-ui, sans-serif; }
+    main { max-width: 65rem; margin: 1.5rem auto; background: var(--paper); padding: clamp(1rem, 4vw, 3.5rem); }
+    a { color: var(--blue); text-underline-offset: .16em; overflow-wrap: anywhere; }
+    h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+    h1 { font-size: clamp(1.9rem, 5vw, 3.2rem); }
+    h2 { font-size: 1.7rem; border-bottom: 2px solid var(--line); padding-bottom: .5rem; }
+    h3 { margin-top: 1.65em; }
+    .cover { padding: clamp(1.25rem, 5vw, 3rem); color: #fff; background: #143658; border-left: .45rem solid #59bfae; }
+    .cover p { margin: .55rem 0; }
+    .cover ol { padding-left: 1.4rem; }
+    .cover .eyebrow { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .subtitle { font-size: 1.2rem; }
+    .chapter { margin-top: 2.75rem; }
+    .note { border-left: .25rem solid var(--blue); background: #eff6fc; padding: .75rem 1rem; margin: 1rem 0; }
+    .figure-marker { border: 1px dashed #7891a7; padding: .6rem .85rem; color: var(--muted); }
+    .table-wrap, pre { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin: .6rem 0 1rem; }
+    caption, figcaption { text-align: left; font-weight: 700; margin: .5rem 0; }
+    th, td { border: 1px solid var(--line); text-align: left; padding: .55rem .7rem; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #edf4fa; }
+    pre { background: #f1f5f8; border: 1px solid var(--line); padding: .75rem; }
+    code { font-family: ui-monospace, Consolas, monospace; font-size: .91em; overflow-wrap: anywhere; }
+    figure { margin: 1.25rem 0; }
+    .component-flow { display: flex; align-items: stretch; flex-wrap: wrap; gap: .5rem; }
+    .component-flow strong, .services li { padding: .55rem .75rem; background: #eff6fc; border: 1px solid var(--line); }
+    .component-flow span { align-self: center; }
+    .services { margin: .7rem 0; padding-left: 1.4rem; }
+    .services li { margin: .35rem 0; }
+    .sequence { display: block; min-width: 33rem; width: 100%; height: auto; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); margin-top: 2.5rem; padding-top: 1rem; }
+    @page { size: A4; margin: 2cm 2cm 2cm 3cm; }
+    @media print {
+      body, main { margin: 0; padding: 0; background: #fff; color: #000; font: 13pt/1.45 "Times New Roman", serif; }
+      .cover { background: #fff; color: #000; padding: 2cm 0 0; border: 0; break-after: page; }
+      .chapter { break-before: page; margin-top: 0; }
+      h2, h3, caption, figcaption { break-after: avoid; }
+      thead { display: table-header-group; }
+      tr, figure { break-inside: avoid; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      .sequence { min-width: 0; }
+      a { color: #000; }
+      .back { display: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <p class="eyebrow">Trường Đại học Thủ Dầu Một · Viện Công nghệ số</p>
+    <p>Sách hướng dẫn đồ án cuối kỳ môn Điện toán đám mây</p>
+    <h1>Hệ thống giám sát và phân tích hoạt động nhóm sinh viên trên GitHub</h1>
+    <p class="subtitle">Hướng dẫn sử dụng và mô tả kỹ thuật</p>
+    <p><strong>Nhóm 25 · D23CNTT04 · Năm học 2026–2027</strong></p>
+    <p>Giảng viên hướng dẫn: ThS. Nguyễn Đình Thọ</p>
+    <ol>
+      <li>Nguyễn Võ Trí Dũng — 2324802010181 (trưởng nhóm)</li>
+      <li>Hoàng Phước Minh — 2324802010291</li>
+      <li>Lê Quốc Tính — 2324802010374</li>
+    </ol>
+    <p><strong>Trạng thái:</strong> MVP đang hoàn thiện; tài liệu mô tả phiên bản đã chạy thử local.</p>
+  </header>
+
+  <section aria-labelledby="loi-noi-dau">
+    <h2 id="loi-noi-dau">Lời nói đầu</h2>
+    <p>Khi đánh giá bài tập nhóm, giảng viên thường phải mở từng repo và lần theo lịch sử commit để biết ai đã làm gì. Đồ án tập hợp các bằng chứng theo nhóm, repo và tuần. Quyển sách này trình bày cách dùng hệ thống trước, rồi giải thích dữ liệu được thu thập và phân tích như thế nào.</p>
+    <p>Giảng viên có thể bắt đầu ở Chương 3 nếu ứng dụng đã chạy. Người tiếp quản mã nguồn nên bắt đầu ở Chương 2 và đọc thêm Chương 6–8. Ca thực hành ở Chương 5 dùng repo công khai để có thể đối chiếu trực tiếp với GitHub.</p>
+  </section>
+
+  <nav aria-labelledby="muc-luc">
+    <h2 id="muc-luc">Mục lục</h2>
+    <ol>
+      <li><a href="#chuong-1">Giới thiệu và phạm vi</a></li>
+      <li><a href="#chuong-2">Cài đặt và chạy local</a></li>
+      <li><a href="#chuong-3">Hướng dẫn giảng viên từ đầu đến cuối</a></li>
+      <li><a href="#chuong-4">Đọc và diễn giải báo cáo</a></li>
+      <li><a href="#chuong-5">Bài thực hành nghiệm thu</a></li>
+      <li><a href="#chuong-6">Kiến trúc và luồng dữ liệu</a></li>
+      <li><a href="#chuong-7">Xử lý lỗi và câu hỏi thường gặp</a></li>
+      <li><a href="#chuong-8">Tình trạng MVP và phương án triển khai Cloud</a></li>
+    </ol>
+    <p><a href="#phu-luc">Phụ lục: demo, lệnh vận hành, ảnh cần bổ sung và tài liệu tham khảo</a></p>
+  </nav>
+
+  <section aria-labelledby="danh-muc">
+    <h2 id="danh-muc">Danh mục hình, bảng và thuật ngữ</h2>
+    <p><strong>Hình:</strong> <a href="#hinh-3-1">3.1 Tài khoản và tổng quan</a>; <a href="#hinh-3-2">3.2 Bộ lọc repo và tuần</a>; <a href="#hinh-3-3">3.3 Bằng chứng commit và tệp</a>; <a href="#hinh-3-4">3.4 Chi tiết cạnh</a>; <a href="#hinh-6-1">6.1 Sơ đồ thành phần</a>; <a href="#hinh-6-2">6.2 Sơ đồ tuần tự đồng bộ</a>. Hình 3.1–3.4 là vị trí dành cho ảnh thật.</p>
+    <p><strong>Bảng:</strong> <a href="#bang-2-1">2.1 Địa chỉ local</a>; <a href="#bang-5-1">5.1 Bằng chứng commit</a>; <a href="#bang-5-2">5.2 Kịch bản nghiệm thu</a>; <a href="#bang-6-1">6.1 Dữ liệu lưu trữ</a>; <a href="#bang-6-2">6.2 API chính</a>; <a href="#bang-7-1">7.1 Xử lý sự cố</a>; <a href="#bang-8-1">8.1 Trạng thái MVP</a>.</p>
+    <dl>
+      <dt><strong>Repo</strong></dt><dd>Kho mã nguồn trên GitHub.</dd>
+      <dt><strong>Commit và SHA</strong></dt><dd>Commit ghi lại một thay đổi trong lịch sử Git; SHA là mã định danh để tra đúng commit.</dd>
+      <dt><strong>Ánh xạ username</strong></dt><dd>Gắn tài khoản GitHub với hồ sơ thành viên do giảng viên khai báo.</dd>
+      <dt><strong>Đỉnh và cạnh</strong></dt><dd>Đỉnh đại diện cho thành viên; cạnh nối hai thành viên đã sửa ít nhất một đường dẫn tệp chung.</dd>
+      <dt><strong>MVP</strong></dt><dd>Phiên bản tối thiểu để sử dụng và kiểm thử các chức năng chính.</dd>
+    </dl>
+  </section>
+
+  <section class="chapter" aria-labelledby="chuong-1">
+    <h2 id="chuong-1">Chương 1 — Giới thiệu và phạm vi</h2>
+    <p>Một giảng viên muốn kiểm tra xem tuần trước bạn An đã thực hiện phần nào của bài tập và có sửa chung tệp với bạn Bình hay không. Trên trang chi tiết nhóm, giảng viên chọn đúng repo và tuần, mở mục <strong>Ai đã làm gì trong tuần?</strong>, rồi bấm SHA để xem commit gốc. Để xem dấu vết sửa chung, giảng viên bấm cạnh nối An và Bình, nếu có.</p>
+    <h3>1.1 Đầu vào và đầu ra</h3>
+    <p>Đầu vào là tài khoản ứng dụng, nhóm, danh sách thành viên, GitHub username, URL repo công khai và tuần cần xem. Hệ thống dùng GitHub REST API để lấy lịch sử commit của nhánh mặc định. Đầu ra gồm biểu đồ theo ngày, danh sách commit và tệp, đồ thị đồng sửa tệp, bảng chỉ số mạng và CSV thống kê.</p>
+    <h3>1.2 Đối tượng và giới hạn</h3>
+    <p>Giảng viên quản lý nhóm do mình sở hữu. Thành viên được khai báo bằng hồ sơ trong nhóm; tài liệu này không mô tả một cổng đăng nhập dành riêng cho sinh viên. Phạm vi hiện tại là repo GitHub công khai. Ứng dụng không tổng hợp đánh giá pull request, nội dung trao đổi ngoài GitHub hoặc chất lượng mã nguồn. Chức năng đã kiểm tra và phần còn thiếu được liệt kê ở Chương 8.</p>
+  </section>
+
+  <section class="chapter" aria-labelledby="chuong-2">
+    <h2 id="chuong-2">Chương 2 — Cài đặt và chạy local</h2>
+    <h3>2.1 Điều kiện và cấu hình</h3>
+    <p>Cần có mã nguồn, Docker Desktop đang chạy, Docker Compose v2 và trình duyệt. Mạng Internet cần thiết khi tải image hoặc đồng bộ GitHub. Mở PowerShell tại thư mục chứa <code>docker-compose.yml</code>. Nếu đã có tệp <code>.env</code>, giữ nguyên và kiểm tra các giá trị cần thay đổi thay vì ghi đè.</p>
+    <pre><code>Set-Location 'D:\DienToanDamMay\project'
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker compose version
+docker compose up -d --build --wait
+docker compose ps
+Invoke-RestMethod http://localhost:8000/health</code></pre>
+    <p><code>docker compose ps</code> cho biết trạng thái của <code>db</code>, <code>backend</code> và <code>frontend</code>. Khi cả ba sẵn sàng, endpoint <code>/health</code> trả trạng thái <code>healthy</code>. Nếu cổng <code>3000</code>, <code>8000</code> hoặc <code>5432</code> đã có ứng dụng khác sử dụng, đọc thông báo Compose và xử lý xung đột trước khi chạy lại.</p>
+    <div class="table-wrap"><table id="bang-2-1">
+      <caption>Bảng 2.1 — Địa chỉ sử dụng trên máy chạy Docker</caption>
+      <thead><tr><th scope="col">Dịch vụ</th><th scope="col">Địa chỉ</th><th scope="col">Công dụng</th></tr></thead>
+      <tbody>
+        <tr><td>Giao diện</td><td><a href="http://localhost:3000">http://localhost:3000</a></td><td>Mở trang web dành cho giảng viên.</td></tr>
+        <tr><td>FastAPI</td><td><a href="http://localhost:8000/health">http://localhost:8000/health</a></td><td>Kiểm tra backend đã khởi động.</td></tr>
+        <tr><td>Swagger UI</td><td><a href="http://localhost:8000/docs">http://localhost:8000/docs</a></td><td>Tra đường dẫn, tham số và kiểu dữ liệu API hiện tại.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>2.2 Biến môi trường và lưu dữ liệu</h3>
+    <p>Ở cấu hình local mặc định, dùng <code>NEXT_PUBLIC_API_URL=http://localhost:8000</code>, không thêm <code>/api</code>. Nếu đổi biến này, build lại frontend vì Next.js đọc nó lúc build. Backend trong Compose dùng cấu hình PostgreSQL nội bộ của service <code>db</code>. Các khóa ứng dụng được truyền từ biến môi trường; <code>GITHUB_TOKEN</code> là tùy chọn phía máy chủ để tăng hạn mức, và có thể để trống khi demo repo công khai. Giữ bí mật ngoài mã nguồn và ngoài biến <code>NEXT_PUBLIC_*</code>.</p>
+    <pre><code># Tạm dừng rồi khởi động lại các container đã có
+docker compose stop
+docker compose start
+
+# Cập nhật container sau khi sửa mã nguồn hoặc cấu hình
+docker compose up -d --build --wait</code></pre>
+    <p>PostgreSQL lưu dữ liệu trong volume <code>postgres_data</code>. Các lệnh trên giữ volume; không thêm tùy chọn xóa volume trong quy trình cập nhật. Khi backend khởi động, ứng dụng cập nhật schema cũ nếu cần. Nếu có tuần đang đồng bộ lúc backend khởi động lại, trạng thái được chuyển sang thất bại để có thể thử lại.</p>
+  </section>
+
+  <section class="chapter" aria-labelledby="chuong-3">
+    <h2 id="chuong-3">Chương 3 — Hướng dẫn giảng viên từ đầu đến cuối</h2>
+    <h3>3.1 Tạo tài khoản và mở Tổng quan</h3>
+    <p><strong>Mục đích:</strong> có tài khoản để quản lý nhóm. Mở <a href="http://localhost:3000/login">Đăng nhập</a>. Nếu chưa có tài khoản, bấm <strong>Tạo tài khoản</strong>, điền họ và tên, email, mật khẩu và mật khẩu nhập lại rồi gửi biểu mẫu. Nếu đã đăng ký, nhập email và mật khẩu ở trang <strong>Đăng nhập</strong>.</p>
+    <p><strong>Kết quả:</strong> hệ thống đưa bạn đến <strong>Tổng quan</strong>. Nếu biểu mẫu vẫn hiện lỗi, kiểm tra email, mật khẩu nhập lại hoặc kết nối backend. Trên máy dùng chung, sử dụng <strong>Đăng xuất</strong> sau khi làm việc.</p>
+    <p class="figure-marker" id="hinh-3-1">[Hình 3.1 — Màn hình Đăng nhập hoặc Tổng quan của tài khoản kiểm thử]</p>
+    <h3>3.2 Tạo nhóm và khai báo thành viên</h3>
+    <p><strong>Mục đích:</strong> xác định nhóm và người cần theo dõi. Vào <strong>Quản lý nhóm</strong>, điền tên tại <strong>Tạo nhóm mới</strong> rồi bấm <strong>Tạo nhóm</strong>. Chọn nhóm vừa tạo, bấm <strong>+ Thêm thành viên</strong> và nhập họ tên. Điền MSSV, lớp nếu cần, đồng thời nhập GitHub username chính xác, chẳng hạn <code>di</code>.</p>
+    <p><strong>Kết quả:</strong> thành viên xuất hiện trong danh sách nhóm. Dùng <strong>Sửa</strong> nếu nhập nhầm username. Trạng thái <strong>Đã kết nối</strong> cho biết hồ sơ có username; hãy đối chiếu tài khoản trên GitHub nếu commit vẫn nằm ở mục chưa ánh xạ.</p>
+    <h3>3.3 Thêm repo và chọn tuần</h3>
+    <p><strong>Mục đích:</strong> chọn đúng nguồn GitHub và khoảng báo cáo. Trên <strong>Tổng quan</strong>, mở <strong>Repo</strong>. Chọn nhóm cần theo dõi, nhập URL dạng <code>https://github.com/owner/repo</code> ở mục <strong>Thêm repository mới</strong>, rồi bấm <strong>Thêm repository</strong>. Khi repo xuất hiện trong bảng, bấm <strong>Xem chi tiết</strong>.</p>
+    <p>Ở trang chi tiết nhóm, chọn đúng mục <strong>Repo</strong> và chọn một ngày trong ô <strong>Chọn tuần</strong>. Đọc lại khoảng ngày phía dưới tên nhóm. Chọn ngày 27/10/2021, chẳng hạn, sẽ đưa bộ lọc về tuần 25–31/10/2021. Nếu không thêm được repo, kiểm tra URL, khả năng truy cập công khai hoặc thông báo hạn mức GitHub.</p>
+    <p class="figure-marker" id="hinh-3-2">[Hình 3.2 — Trang chi tiết nhóm với repo, tuần và các nút đồng bộ/xuất CSV]</p>
+    <h3>3.4 Đồng bộ và tìm bằng chứng</h3>
+    <p><strong>Mục đích:</strong> lấy commit và tạo báo cáo cho đúng tuần. Bấm <strong>Đồng bộ tuần này</strong>. Trong khi hệ thống đang xử lý, giữ trang ở repo và tuần đã chọn để theo dõi trạng thái. Khi báo cáo sẵn sàng, đọc <strong>Hoạt động theo ngày</strong> rồi mở từng thành viên trong mục <strong>Ai đã làm gì trong tuần?</strong>.</p>
+    <p><strong>Kết quả:</strong> với mỗi commit, giao diện hiển thị mô tả, thời điểm, SHA rút gọn và các tệp thay đổi. Bấm SHA để kiểm tra commit gốc trên GitHub. Đọc loại thay đổi, chẳng hạn <strong>Thêm mới</strong>, <strong>Chỉnh sửa</strong>, <strong>Xóa</strong> hoặc <strong>Đổi tên</strong>. Nếu không tìm thấy commit của một người, kiểm tra tuần, repo và mục <strong>Commit chưa ánh xạ tài khoản</strong> trước khi kết luận.</p>
+    <p class="figure-marker" id="hinh-3-3">[Hình 3.3 — Commit có liên kết SHA, thời điểm và danh sách tệp thay đổi]</p>
+    <h3>3.5 Xem đồ thị và xuất CSV</h3>
+    <p>Trong <strong>Đồ thị đồng sửa tệp</strong>, bấm đường nối giữa hai thành viên. Phần chi tiết cho biết tên hai người và các đường dẫn tệp chung. Đọc mục <strong>Chỉ số mạng</strong> nếu cần so sánh vị trí của các thành viên. Khi báo cáo chưa được phân tích, giao diện có thể hiện <strong>Phân tích tuần này</strong>; thao tác này sử dụng các commit đã có trong hệ thống.</p>
+    <p>Bấm <strong>Xuất CSV</strong> tại đầu trang. Kiểm tra repo và ngày bắt đầu tuần trước khi lưu hoặc gửi tệp. CSV chứa thống kê theo thành viên và các chỉ số mạng nếu đã có; dùng trang chi tiết để xem từng SHA và danh sách tệp từng commit. Nếu chưa tải được, kiểm tra công việc đồng bộ đã kết thúc và trình duyệt có chặn tệp tải xuống hay không.</p>
+    <p class="figure-marker" id="hinh-3-4">[Hình 3.4 — Bấm cạnh để xem cặp thành viên và đường dẫn tệp chung]</p>
+  </section>
+
+  <section class="chapter" aria-labelledby="chuong-4">
+    <h2 id="chuong-4">Chương 4 — Đọc và diễn giải báo cáo</h2>
+    <h3>4.1 Tuần và số liệu hoạt động</h3>
+    <p>Tuần bắt đầu lúc 00:00 Thứ Hai và kết thúc ngay trước 00:00 Thứ Hai kế tiếp theo giờ <code>Asia/Ho_Chi_Minh</code>. Biểu đồ có bảy cột, đếm commit được ghi nhận từng ngày theo múi giờ đó. Một commit ở tối Thứ Bảy theo UTC có thể thuộc Chủ Nhật ở Việt Nam.</p>
+    <p><strong>Thành viên có hoạt động</strong> là số thành viên ánh xạ được với ít nhất một commit trong tuần. <strong>Tổng số commit</strong> có thể bao gồm commit chưa ánh xạ. Thẻ <strong>Tệp thay đổi (theo thành viên)</strong> cộng số đường dẫn khác nhau của từng thành viên đã ánh xạ: An sửa <code>setup.py</code> trong hai commit và Bình sửa tệp đó một lần thì mỗi người có một tệp; thẻ tổng cộng là hai. Biểu đồ theo ngày và đồ thị có quy tắc đếm riêng, nên các con số về tệp không nhất thiết trùng nhau.</p>
+    <h3>4.2 Thành viên không có commit và commit chưa ánh xạ</h3>
+    <p>Thành viên không có commit vẫn có tên trong mục đóng góp và có thể là đỉnh cô lập. Commit chưa ánh xạ là dữ liệu có thật nhưng tác giả chưa khớp với hồ sơ nhóm; commit đó được trình bày riêng, không tạo đỉnh hay cạnh cho người chưa khai báo. Sau khi sửa username, kiểm tra lại báo cáo; hệ thống cần thời gian tính lại các kết quả bị ảnh hưởng.</p>
+    <h3>4.3 Đồ thị và hai chỉ số trung tâm</h3>
+    <p>Mỗi thành viên nhóm là một đỉnh. Nếu hai thành viên sửa cùng ít nhất một đường dẫn tệp đủ điều kiện trong tuần, đồ thị có một cạnh vô hướng giữa họ. Trọng số là số đường dẫn chung khác nhau. Ví dụ, cùng sửa <code>setup.py</code> nhiều lần vẫn đóng góp trọng số 1 cho tệp đó. Một số đường dẫn sinh tự động như <code>node_modules/</code> và tệp khóa phụ thuộc như <code>package-lock.json</code> được loại khi lập cạnh.</p>
+    <p><strong>Độ trung tâm bậc:</strong> với nhóm có nhiều hơn một đỉnh, lấy số người nối trực tiếp với một thành viên chia cho số người còn lại. <strong>Độ trung tâm trung gian:</strong> đo mức một đỉnh nằm trên các đường đi ngắn nhất giữa các cặp đỉnh khác. Hai chỉ số sử dụng quan hệ có/không có cạnh; trọng số chỉ thể hiện số tệp chung, không làm các đường đi ngắn hơn.</p>
+    <p>Trong chuỗi A–B–C, A và C không nối trực tiếp nên B là cầu nối. Trong tam giác, mỗi cặp đã nối trực tiếp nên không cần đi qua thành viên thứ ba. Một cạnh cũng không chứng minh hai người phối hợp trực tiếp. Các chỉ số không đo chất lượng thay đổi, thời gian làm việc hoặc đóng góp ngoài repo.</p>
+  </section>
+
+  <section class="chapter" aria-labelledby="chuong-5">
+    <h2 id="chuong-5">Chương 5 — Bài thực hành nghiệm thu</h2>
+    <p>Tạo một nhóm kiểm thử, khai báo ba thành viên ánh xạ với <code>di</code>, <code>marcelm</code> và <code>Tazoeur</code>. Thêm repo công khai <a href="https://github.com/pypa/sampleproject">pypa/sampleproject</a>, chọn tuần 25–31/10/2021 và bấm <strong>Đồng bộ tuần này</strong>. ID nhóm và repo sẽ tùy cơ sở dữ liệu; dùng điều hướng từ giao diện thay vì nhập ID của lần nghiệm thu cũ.</p>
+    <div class="table-wrap"><table id="bang-5-1">
+      <caption>Bảng 5.1 — Ba commit thực tế trong tuần mẫu</caption>
+      <thead><tr><th scope="col">Username</th><th scope="col">SHA trên GitHub</th><th scope="col">Giờ Việt Nam (31/10/2021)</th><th scope="col">Tệp đối chiếu</th></tr></thead>
+      <tbody>
+        <tr><td><code>di</code></td><td><a href="https://github.com/pypa/sampleproject/commit/d2bae02873f8dc964b07b27176efc751f2e58860"><code>d2bae02</code></a></td><td>01:34</td><td><code>setup.py</code> nằm trong danh sách 5 tệp.</td></tr>
+        <tr><td><code>Tazoeur</code></td><td><a href="https://github.com/pypa/sampleproject/commit/091d322233d7993214272f469f9b27ec6d9b6cfc"><code>091d322</code></a></td><td>01:55</td><td><code>setup.py</code></td></tr>
+        <tr><td><code>marcelm</code></td><td><a href="https://github.com/pypa/sampleproject/commit/3a836905fbd687af334db16b16c37cf51dcbc99c"><code>3a83690</code></a></td><td>03:22</td><td><code>setup.py</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table id="bang-5-2">
+      <caption>Bảng 5.2 — Thao tác, kết quả mong đợi và bằng chứng đã quan sát</caption>
+      <thead><tr><th scope="col">Thao tác</th><th scope="col">Mong đợi</th><th scope="col">Đã quan sát</th></tr></thead>
+      <tbody>
+        <tr><td>Đồng bộ tuần mẫu và mở đóng góp</td><td>Ba tác giả được ánh xạ, mỗi người một commit.</td><td>Ba SHA ở Bảng 5.1 xuất hiện; biểu đồ ghi 3 commit vào Chủ Nhật.</td></tr>
+        <tr><td>Bấm cạnh và đọc chỉ số mạng</td><td>3 đỉnh, 3 cạnh, mỗi cạnh trọng số 1.</td><td>Ba cặp đều chung <code>setup.py</code>; bậc 1 và trung gian 0 cho cả ba.</td></tr>
+        <tr><td>Thêm một thành viên không có commit</td><td>Thành viên đó là đỉnh cô lập; người còn lại vẫn có hai láng giềng.</td><td>Đọc lại sau khi ghi PostgreSQL: bậc <code>0.6667</code> cho ba thành viên có cạnh, bậc 0 cho đỉnh cô lập.</td></tr>
+        <tr><td>Bỏ rồi khôi phục ánh xạ <code>di</code></td><td>Kết quả phân tích được cập nhật.</td><td>Còn một cạnh khi bỏ ánh xạ, trở về ba cạnh khi khôi phục.</td></tr>
+        <tr><td>Đồng bộ lặp, hoặc gửi hai yêu cầu đồng thời</td><td>Không nhân đôi dữ liệu.</td><td>Vẫn 3 commit và 3 cạnh; hai yêu cầu đồng thời trả <code>200</code> và <code>409</code>.</td></tr>
+        <tr><td>Thử hai tuần khác</td><td>Phân biệt tuần rỗng với tuần có commit nhưng không có cặp chung.</td><td>Tuần 03–09/01/2000 có 0 commit; tuần 22–28/11/2021 có 1 commit, 0 cạnh.</td></tr>
+        <tr><td>Xuất CSV và thử tài khoản khác</td><td>CSV giữ dấu tiếng Việt; tài khoản khác không đọc hoặc đồng bộ được.</td><td>Tệp được tải; kiểm tra UTF-8 BOM và giải mã đúng tiêu đề. API trả <code>403</code> cho tài khoản khác. [Cần xác minh: mở CSV trực tiếp bằng Excel.]</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="chuong-6">
+    <h2 id="chuong-6">Chương 6 — Kiến trúc và luồng dữ liệu</h2>
+    <h3>6.1 Thành phần</h3>
+    <figure id="hinh-6-1">
+      <div class="component-flow"><strong>Next.js: cung cấp giao diện</strong><span aria-hidden="true">→</span><strong>Trình duyệt</strong><span aria-hidden="true">⇄</span><strong>FastAPI: xác thực, API và đồng bộ</strong></div>
+      <ul class="services">
+        <li>FastAPI ⇄ PostgreSQL: đọc và lưu người dùng, nhóm, commit, trạng thái và kết quả.</li>
+        <li>FastAPI ⇄ GitHub REST API: kiểm tra repo công khai, đọc commit và tệp thay đổi.</li>
+        <li>FastAPI gọi NetworkX trong backend: xây đồ thị và tính chỉ số mạng.</li>
+      </ul>
+      <figcaption>Hình 6.1 — Ba dịch vụ Docker Compose: frontend, backend, db. NetworkX là thư viện trong backend.</figcaption>
+    </figure>
+    <p>Next.js phục vụ giao diện và gọi API từ trình duyệt. FastAPI kiểm tra JWT và quyền sở hữu nhóm trước khi cấp dữ liệu hoặc nhận thao tác. JWT của ứng dụng dùng để đăng nhập ứng dụng; token GitHub tùy chọn là cấu hình khác, chỉ dùng trên máy chủ. Docker Compose nối frontend, backend và PostgreSQL trong môi trường chạy local.</p>
+    <h3>6.2 Trình tự đồng bộ và phân tích</h3>
+    <figure id="hinh-6-2">
+      <div class="table-wrap">
+        <svg class="sequence" viewBox="0 0 690 260" role="img" aria-labelledby="sequence-title sequence-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="sequence-title">Sơ đồ tuần tự đồng bộ GitHub theo tuần</title>
+          <desc id="sequence-desc">Trình duyệt gửi yêu cầu, FastAPI lưu trạng thái, đọc GitHub, phân tích và lưu kết quả. Trình duyệt hỏi trạng thái rồi tải báo cáo. Các bước đầy đủ được mô tả bên dưới.</desc>
+          <defs>
+            <marker id="mui-ten" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0 0 L8 4 L0 8 Z" fill="#174d79"/>
+            </marker>
+          </defs>
+          <g fill="#eff6fc" stroke="#cbd7e2">
+            <rect x="10" y="4" width="140" height="32" rx="4"/>
+            <rect x="180" y="4" width="140" height="32" rx="4"/>
+            <rect x="365" y="4" width="140" height="32" rx="4"/>
+            <rect x="540" y="4" width="140" height="32" rx="4"/>
+          </g>
+          <g fill="#18283c" text-anchor="middle" font-size="14" font-weight="700">
+            <text x="80" y="25">Trình duyệt</text><text x="250" y="25">FastAPI</text>
+            <text x="435" y="25">GitHub REST API</text><text x="610" y="25">PostgreSQL</text>
+          </g>
+          <path d="M80 36V250 M250 36V250 M435 36V250 M610 36V250" stroke="#7891a7" stroke-dasharray="5 4"/>
+          <g fill="#18283c" text-anchor="middle" font-size="12">
+            <text x="165" y="58">1. Yêu cầu đồng bộ</text>
+            <text x="430" y="87">2. Ghi trạng thái đang chạy</text>
+            <text x="343" y="116">3. Đọc commit và tệp</text>
+            <text x="430" y="145">4–5. Lưu dữ liệu và kết quả NetworkX</text>
+            <text x="165" y="174">6. Hỏi trạng thái</text>
+            <text x="165" y="203">Trả trạng thái</text>
+            <text x="165" y="232">Tải báo cáo tuần</text>
+          </g>
+          <g stroke="#174d79" stroke-width="1.5">
+            <path d="M80 65H249" marker-end="url(#mui-ten)"/>
+            <path d="M250 94H609" marker-end="url(#mui-ten)"/>
+            <path d="M250 123H434" marker-end="url(#mui-ten)"/>
+            <path d="M250 152H609" marker-end="url(#mui-ten)"/>
+            <path d="M80 181H249" marker-end="url(#mui-ten)"/>
+            <path d="M250 210H81" marker-end="url(#mui-ten)"/>
+            <path d="M80 239H249" marker-end="url(#mui-ten)"/>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Hình 6.2 — Sơ đồ tuần tự luồng đồng bộ theo tuần</figcaption>
+    </figure>
+    <ol>
+        <li><strong>Giao diện → FastAPI:</strong> gửi repo và ngày thuộc tuần qua <code>POST /repositories/{repo_id}/sync</code>.</li>
+        <li><strong>FastAPI → PostgreSQL → giao diện:</strong> kiểm tra quyền, ghi trạng thái đang chạy và trả phản hồi nhận việc. Yêu cầu đồng bộ chồng lấn cho cùng repo bị từ chối.</li>
+        <li><strong>Backend ⇄ GitHub REST API:</strong> lấy commit theo trang trên nhánh mặc định. Bỏ qua commit merge nhiều cha và tài khoản được nhận diện là bot; đọc danh sách tệp của từng commit mới.</li>
+        <li><strong>Backend → PostgreSQL:</strong> lưu commit và tệp. Cặp <code>repository_id</code> và <code>sha</code> là khóa duy nhất để tránh trùng khi chạy lại.</li>
+        <li><strong>Backend → NetworkX → PostgreSQL:</strong> khớp username với danh sách thành viên, lọc đường dẫn không dùng cho đồ thị, tính tệp chung và hai chỉ số. Ghi lại kết quả và trạng thái của tuần.</li>
+        <li><strong>Giao diện ⇄ FastAPI:</strong> hỏi trạng thái trong khi xử lý, sau đó tải báo cáo tuần để hiển thị.</li>
+    </ol>
+    <p>Khi thêm, sửa hoặc xóa thành viên, backend xóa kết quả phân tích cũ của nhóm và tính lại các tuần đã có commit theo phạm vi xử lý hiện tại. Commit gốc vẫn được giữ. Đồ thị so khớp theo đường dẫn đã lưu, không phân tích nội dung dòng hay theo dõi danh tính của tệp xuyên suốt các lần đổi tên.</p>
+    <div class="table-wrap"><table id="bang-6-1">
+      <caption>Bảng 6.1 — Dữ liệu lưu trữ phục vụ luồng chính</caption>
+      <thead><tr><th scope="col">Bảng</th><th scope="col">Vai trò</th></tr></thead>
+      <tbody>
+        <tr><td><code>users</code>, <code>groups</code>, <code>group_members</code></td><td>Tài khoản, chủ sở hữu nhóm và hồ sơ ánh xạ username.</td></tr>
+        <tr><td><code>repositories</code>, <code>week_sync</code></td><td>Repo thuộc nhóm, trạng thái đồng bộ tổng quát và trạng thái riêng từng tuần.</td></tr>
+        <tr><td><code>commits</code>, <code>commit_files</code></td><td>SHA, tác giả, thời điểm, mô tả, đường dẫn và loại thay đổi.</td></tr>
+        <tr><td><code>graph_edges</code>, <code>member_metrics</code></td><td>Cặp thành viên, trọng số cạnh và giá trị chỉ số phân tích của tuần.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table id="bang-6-2">
+      <caption>Bảng 6.2 — API chính, đối chiếu theo router hiện hành</caption>
+      <thead><tr><th scope="col">Đường dẫn</th><th scope="col">Công dụng</th></tr></thead>
+      <tbody>
+        <tr><td><code>POST /auth/register</code>, <code>POST /auth/login</code></td><td>Đăng ký và nhận JWT khi đăng nhập.</td></tr>
+        <tr><td><code>GET /groups/</code>, <code>POST /groups/</code>, <code>POST /groups/{group_id}/members</code></td><td>Liệt kê nhóm của tài khoản, tạo nhóm và thêm thành viên.</td></tr>
+        <tr><td><code>POST /repositories/</code>, <code>POST /repositories/{repo_id}/sync</code></td><td>Thêm repo công khai; khởi động đồng bộ với <code>week_date</code> trong body.</td></tr>
+        <tr><td><code>GET /repositories/{repo_id}/week-status</code></td><td>Tra trạng thái của <code>week_start</code>.</td></tr>
+        <tr><td><code>GET /repositories/{repo_id}/stats</code>, <code>/daily</code>, <code>/contributions</code></td><td>Thống kê, biểu đồ ngày, commit và tệp; các hậu tố dùng chung tiền tố <code>/repositories/{repo_id}</code>.</td></tr>
+        <tr><td><code>GET /repositories/{repo_id}/graph</code>, <code>/metrics</code>, <code>/export-csv</code></td><td>Đồ thị, chỉ số mạng và tệp xuất; tham số ngày xem trong Swagger.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note"><strong>Đối chiếu tài liệu cũ:</strong> <code>docs/architecture/api_spec.md</code> có ví dụ URL kết thúc bằng <code>/api</code>. Ứng dụng đang chạy dùng các route ngay dưới gốc backend, ví dụ <code>http://localhost:8000/auth/login</code>. Tài liệu yêu cầu có mục HTTPS; môi trường local dùng HTTP, và HTTPS công khai thuộc bước triển khai Cloud còn chờ.</p>
+  </section>
+
+  <section class="chapter" aria-labelledby="chuong-7">
+    <h2 id="chuong-7">Chương 7 — Xử lý lỗi và câu hỏi thường gặp</h2>
+    <div class="table-wrap"><table id="bang-7-1">
+      <caption>Bảng 7.1 — Nhận biết trạng thái và cách xử lý</caption>
+      <thead><tr><th scope="col">Dấu hiệu</th><th scope="col">Nguyên nhân có thể</th><th scope="col">Cách kiểm tra</th><th scope="col">Cách xử lý</th></tr></thead>
+      <tbody>
+        <tr><td>Tuần này chưa được đồng bộ</td><td>Chưa có kết quả cho repo và tuần đang chọn.</td><td>Đối chiếu bộ lọc ở đầu trang.</td><td>Bấm <strong>Đồng bộ tuần này</strong> nếu bộ lọc đúng.</td></tr>
+        <tr><td>Đang đồng bộ và phân tích dữ liệu…</td><td>Backend đang lấy dữ liệu hoặc tính chỉ số.</td><td>Chờ trạng thái cập nhật; nếu kéo dài, xem log backend.</td><td>Tránh gửi lại nhiều lần. Sau khi tiến trình kết thúc hoặc báo lỗi, quyết định có chạy lại hay không.</td></tr>
+        <tr><td>Đồng bộ thất bại / thông báo hạn mức GitHub</td><td>Hết hạn mức, repo đổi URL, kết nối lỗi hoặc backend vừa khởi động lại.</td><td>Đọc lý do ở đầu trang; thử mở URL repo trên GitHub.</td><td>Thử lại sau thời điểm được báo. Người vận hành có thể cấu hình token GitHub phía máy chủ nếu cần.</td></tr>
+        <tr><td>Đã đồng bộ nhưng tuần này không có commit</td><td>Không có commit đủ điều kiện trong tuần trên nguồn đã đồng bộ.</td><td>Kiểm tra repo, nhánh mặc định và múi giờ Việt Nam.</td><td>Chọn tuần khác nếu muốn tìm hoạt động ở khoảng khác.</td></tr>
+        <tr><td>Có commit nhưng chưa có kết quả phân tích đồ thị</td><td>Phân tích chưa hoàn thành, gặp lỗi hoặc thiếu thành viên.</td><td>Đọc thông báo phân tích và kiểm tra danh sách nhóm.</td><td>Bổ sung thành viên hoặc dùng <strong>Phân tích tuần này</strong> khi nút xuất hiện.</td></tr>
+        <tr><td>Có commit nhưng chưa có hai thành viên nào sửa chung tệp</td><td>Không có đường dẫn chung đủ điều kiện giữa hai thành viên đã ánh xạ.</td><td>So sánh danh sách tệp, xem mục commit chưa ánh xạ.</td><td>Đọc báo cáo đóng góp để hiểu hoạt động; sửa ánh xạ nếu nhập sai.</td></tr>
+        <tr><td>Commit nằm trong mục chưa ánh xạ</td><td>Username khác hồ sơ hoặc GitHub không gắn tài khoản tác giả.</td><td>Bấm SHA và kiểm tra tác giả trên GitHub.</td><td>Sửa username khi có căn cứ; không gán commit theo suy đoán từ tên hiển thị.</td></tr>
+        <tr><td>Không xem được nhóm hoặc API trả <code>403</code></td><td>Tài khoản hiện tại không sở hữu nhóm.</td><td>Đối chiếu tài khoản đăng nhập và thử mở nhóm từ Tổng quan.</td><td>Dùng đúng tài khoản sở hữu. Nếu hết phiên, đăng nhập lại.</td></tr>
+        <tr><td>CSV bị sai dấu hoặc dồn vào một cột</td><td>Ứng dụng bảng tính suy luận sai mã hóa hoặc ký tự phân cách.</td><td>Kiểm tra tệp mới tải và phần xem trước lúc nhập.</td><td>Trong Excel, dùng <strong>Data → From Text/CSV</strong>, chọn UTF-8 và dấu phẩy. [Cần xác minh: thao tác với bản Excel của máy nộp.]</td></tr>
+      </tbody>
+    </table></div>
+    <h3>7.1 Ba câu hỏi thường gặp</h3>
+    <p><strong>Tại sao số commit khác giao diện GitHub?</strong> Kiểm tra nhánh, khoảng ngày theo giờ Việt Nam, các commit merge/bot và trạng thái đồng bộ. Danh sách ở một nhánh khác hoặc theo múi giờ khác có thể đếm khác.</p>
+    <p><strong>Vì sao người có nhiều commit không có cạnh?</strong> Người đó có thể làm trên các tệp riêng. Cạnh chỉ xuất hiện khi có đường dẫn chung giữa hai thành viên trong đúng tuần.</p>
+    <p><strong>Có thể gửi link báo cáo cho tài khoản khác không?</strong> Link lưu lựa chọn repo và tuần, nhưng không cấp quyền xem. Chỉ tài khoản sở hữu nhóm mới đọc được báo cáo qua API. Có thể dùng CSV để chia sẻ bảng thống kê theo quy định của lớp.</p>
+  </section>
+
+  <section class="chapter" aria-labelledby="chuong-8">
+    <h2 id="chuong-8">Chương 8 — Tình trạng MVP và phương án triển khai Cloud</h2>
+    <div class="table-wrap"><table id="bang-8-1">
+      <caption>Bảng 8.1 — Trạng thái, bằng chứng và việc còn lại</caption>
+      <thead><tr><th scope="col">Hạng mục</th><th scope="col">Trạng thái</th><th scope="col">Bằng chứng</th><th scope="col">Việc còn lại</th></tr></thead>
+      <tbody>
+        <tr><td>Luồng giảng viên và phân tích tuần</td><td>Đã kiểm chứng</td><td>Ứng dụng chạy local; ca công khai ở Chương 5; đã thử tải lại và phân quyền.</td><td>Mở rộng ca kiểm thử theo repo và nhóm thực tế.</td></tr>
+        <tr><td>Docker Compose và dữ liệu cũ</td><td>Đã kiểm chứng</td><td>Ba dịch vụ healthy. Giữ volume; có <code>week_sync</code>, <code>repositories.sync_error</code> và hai cột centrality kiểu <code>double precision</code>.</td><td>Đối chiếu lại sau mỗi lần thay đổi schema.</td></tr>
+        <tr><td>CSV</td><td>Đã triển khai, chưa kiểm chứng đầy đủ</td><td>Tải được tệp, xác nhận BOM và tiêu đề tiếng Việt khi giải mã UTF-8.</td><td>Mở và rà soát trong Excel trên môi trường nộp.</td></tr>
+        <tr><td>GitHub Actions</td><td>Đã triển khai, chưa kiểm chứng đầy đủ</td><td>Có workflow; 10 test backend, lint và build frontend đã qua tại local.</td><td>Chạy workflow trên GitHub và lưu URL của lần chạy.</td></tr>
+        <tr><td>Hiệu năng ở quy mô dự kiến</td><td>Chưa hoàn tất</td><td>Hai lần tải lại báo cáo mẫu nhận đủ dữ liệu sau khoảng 0,21–0,52 giây trên local.</td><td>Đo riêng với 4–8 tuần và nhiều nhóm; số đo local không đại diện độ trễ Cloud.</td></tr>
+        <tr><td>Railway/Render và HTTPS</td><td>Chưa hoàn tất</td><td>Có Dockerfile và hướng dẫn cấu hình trong <a href="../DEPLOYMENT.md">DEPLOYMENT.md</a>.</td><td>Tạo môi trường được cấp quyền, kiểm tra chi phí, xác minh URL HTTPS và chạy lại ca nghiệm thu. [Cần xác minh: nền tảng và URL thực tế.]</td></tr>
+      </tbody>
+    </table></div>
+    <h3>8.1 Cấu hình dự kiến</h3>
+    <p>Chọn Railway hoặc Render, tách frontend, backend và PostgreSQL managed thành ba dịch vụ. Backend build từ gốc repo để có cả <code>backend/</code> lẫn <code>analysis/</code>; frontend build từ <code>frontend/</code>. Đặt URL cơ sở dữ liệu nội bộ và khóa bí mật ở backend. Cấu hình <code>NEXT_PUBLIC_API_URL</code> là URL HTTPS thực tế của backend trước khi build frontend. Dùng một replica, một worker backend cho mô hình đồng bộ hiện tại.</p>
+    <p>Khi có môi trường Cloud, kiểm tra theo thứ tự: backend <code>/health</code> → frontend gọi được API → đăng nhập → đồng bộ một tuần → đối chiếu commit, đồ thị và CSV → kiểm tra quyền từ tài khoản khác. Chỉ công bố URL sau khi kiểm tra đã chạy thành công. Trước khi công khai ứng dụng, rà soát lại các cảnh báo phụ thuộc và cấu hình môi trường.</p>
+  </section>
+
+  <section class="chapter" aria-labelledby="phu-luc">
+    <h2 id="phu-luc">Phụ lục — Demo, vận hành và rà soát bản thảo</h2>
+    <h3>A. Kịch bản demo 5–10 phút</h3>
+    <ol>
+      <li><strong>Phút 0–1:</strong> mở Tổng quan, chỉ ra nhóm kiểm thử và repo.</li>
+      <li><strong>Phút 1–3:</strong> xác nhận ba username, chọn tuần 25–31/10/2021 và đồng bộ. Chuẩn bị sẵn báo cáo đã đồng bộ nếu GitHub đang giới hạn truy cập.</li>
+      <li><strong>Phút 3–5:</strong> mở đóng góp của <code>di</code>, bấm <code>d2bae02</code> và chỉ ra <code>setup.py</code>. Đối chiếu biểu đồ Chủ Nhật.</li>
+      <li><strong>Phút 5–7:</strong> bấm một cạnh, đọc tên hai thành viên và tệp chung; giải thích vì sao tam giác có độ trung tâm trung gian bằng 0.</li>
+      <li><strong>Phút 7–10:</strong> tải CSV, tải lại trang để kiểm tra bộ lọc, giới thiệu trạng thái tuần rỗng và các bước Cloud còn chờ.</li>
+    </ol>
+    <h3>B. Lệnh vận hành tại thư mục <code>project</code></h3>
+    <pre><code>docker compose config --quiet
+docker compose ps
+docker compose logs backend --tail 80
+docker compose logs frontend --tail 80
+docker compose up -d --build --wait</code></pre>
+    <p>Dùng Swagger để tra tham số trước khi thử gọi API. Khi chia sẻ log làm bằng chứng, chỉ trích đoạn cần thiết, bỏ dữ liệu tài khoản và thông tin cấu hình nhạy cảm.</p>
+    <h3>C. Ảnh cần bổ sung</h3>
+    <ul>
+      <li>Hình 3.1: trang Đăng nhập hoặc Tổng quan với nhóm kiểm thử.</li>
+      <li>Hình 3.2: repo mẫu, tuần 25–31/10/2021 và trạng thái hoàn tất.</li>
+      <li>Hình 3.3: commit thật có SHA và tệp <code>setup.py</code>.</li>
+      <li>Hình 3.4: đồ thị và bảng chi tiết sau khi bấm cạnh.</li>
+    </ul>
+    <h3>D. Tài liệu tham khảo</h3>
+    <ul>
+      <li>Mã nguồn đồ án, <a href="../README.md">README.md</a>, <a href="../DEPLOYMENT.md">DEPLOYMENT.md</a>, tài liệu <a href="requirements/requirements.md">yêu cầu</a> và <a href="architecture/architecture.md">kiến trúc</a>.</li>
+      <li>GitHub Docs — <a href="https://docs.github.com/en/rest/commits/commits">REST API endpoints for commits</a> và <a href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api">Rate limits for the REST API</a>.</li>
+      <li>NetworkX — <a href="https://networkx.org/documentation/stable/reference/algorithms/centrality.html">Centrality</a>.</li>
+      <li>Tài liệu chính thức: <a href="https://nextjs.org/docs">Next.js</a>, <a href="https://fastapi.tiangolo.com/">FastAPI</a>, <a href="https://www.postgresql.org/docs/">PostgreSQL</a> và <a href="https://docs.docker.com/compose/">Docker Compose</a>.</li>
+    </ul>
+    <h3>E. Checklist trước khi in hoặc nộp</h3>
+    <ul>
+      <li>☐ Đối chiếu bìa, tên nhóm, MSSV, năm học và tên giảng viên.</li>
+      <li>☐ Thay các vị trí giữ chỗ bằng ảnh thật đã che thông tin tài khoản.</li>
+      <li>☐ Chạy lại kịch bản mẫu và đối chiếu ba SHA, tệp chung, chỉ số và quyền truy cập.</li>
+      <li>☐ Kiểm tra CSV bằng Excel và cập nhật trạng thái theo kết quả thực tế.</li>
+      <li>☐ Kiểm tra phần Cloud/CI, chỉ gắn URL hoặc log đã xác minh.</li>
+      <li>☐ Mở bản xem trước khi in A4, rà các bảng dài, số hình/bảng và liên kết mục lục.</li>
+      <li>☐ Xóa dữ liệu bí mật khỏi ảnh, lệnh, mã mẫu và tệp đính kèm.</li>
+    </ul>
+  </section>
+  <footer>Nhóm 25 · Điện toán đám mây · Trường Đại học Thủ Dầu Một <a class="back" href="#muc-luc">Về mục lục ↑</a></footer>
+</main>
+</body>
+</html>
