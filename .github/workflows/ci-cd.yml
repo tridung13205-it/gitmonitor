@@ -60,14 +60,14 @@ jobs:
       - name: Run backend tests
         working-directory: ./backend
         env:
-          PYTHONPATH: ${{ github.workspace }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/backend
           DATABASE_URL: postgresql+asyncpg://app_user:app_password@localhost:5432/gitmonitor
           SECRET_KEY: test-secret-key
           GITHUB_TOKEN_ENCRYPTION_KEY: dGVzdC1rZXktbm90LWZvci1wcm9kdWN0aW9uLXVzZSE=
           TZ: Asia/Ho_Chi_Minh
           ENV: test
         run: |
-          pytest tests/ -v
+          python -m pytest tests/ -v
 
       # ---------- Frontend test ----------
       - name: Install frontend dependencies
