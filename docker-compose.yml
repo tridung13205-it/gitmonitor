@@ -27,7 +27,7 @@ services:
       dockerfile: backend/Dockerfile
     container_name: gitmonitor_backend
     environment:
-      DATABASE_URL: postgresql+asyncpg://app_user:app_password@db:5432/gitmonitor
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://app_user:app_password@db:5432/gitmonitor}
       SECRET_KEY: ${SECRET_KEY:-change-me-in-production-min-32-chars}
       GITHUB_TOKEN_ENCRYPTION_KEY: ${GITHUB_TOKEN_ENCRYPTION_KEY:-change-me-fernet-key-base64}
       TZ: Asia/Ho_Chi_Minh
