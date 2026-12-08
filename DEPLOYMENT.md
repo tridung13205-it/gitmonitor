@@ -8,7 +8,8 @@ Nhóm: 25 - Trường Đại học Thủ Dầu Một
 | Hạng mục | Trạng thái |
 |----------|------------|
 | Chạy local bằng Docker Compose | **Đã kiểm chứng** (frontend `http://localhost:3000`, backend `http://localhost:8000`) |
-| CI: test backend, lint/build frontend và build Docker | **Đã cấu hình** trong GitHub Actions |
+| Mã nguồn trên GitHub | **Đã đẩy** lên <https://github.com/tridung13205-it/gitmonitor>, nhánh `main` |
+| CI: test backend, lint/build frontend và build Docker | **Đã chạy thành công** trên GitHub Actions (run `48112091645`) |
 | Triển khai Cloud thật | **Chưa thực hiện** |
 | Phương án miễn phí Render + Neon + Vercel | **Đã chuẩn bị hướng dẫn** (mục 2.1), chưa tạo tài khoản/triển khai |
 | URL HTTPS công khai để nghiệm thu | **Chưa có** |
@@ -115,10 +116,11 @@ Các giới hạn có thể thay đổi; kiểm tra lại trong dashboard trư�
 Không dùng Render Free Postgres cho đồ án dài ngày vì bản free **hết hạn sau 30
 ngày** kể từ khi tạo. Neon không có giới hạn 30 ngày.
 
-### Bước 0 — Đưa mã nguồn lên GitHub
+### Bước 0 — Đưa mã nguồn lên GitHub (đã hoàn tất)
 
-Render và Vercel đều build từ GitHub. Thư mục `project` hiện chưa phải Git repo,
-nên tạo repo trước:
+Dự án đã được đẩy lên <https://github.com/tridung13205-it/gitmonitor>, nhánh `main`.
+Render và Vercel có thể import repository này ngay. Nếu cần tạo lại ở tài khoản
+khác, dùng lệnh:
 
 ```powershell
 cd D:\DienToanDamMay\project
