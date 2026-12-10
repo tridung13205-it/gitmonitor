@@ -9,6 +9,8 @@ import ReactFlow, {
 } from 'reactflow'
 import 'reactflow/dist/style.css'
 
+import { degreeColor, edgeId, edgeStrokeWidth, radialPosition } from '@/lib/graph-view'
+
 interface GraphNode {
   id: number
   label: string
@@ -48,13 +50,12 @@ export default function GraphVisualization({ nodes, edges, metrics }: Props) {
       const metric = metricMap.get(node.id)
       const degree = metric?.degree_centrality ?? 0
       const betweenness = metric?.betweenness_centrality ?? 0
-      const angle = (index / Math.max(nodes.length, 1)) * 2 * Math.PI - Math.PI / 2
-      const background =
-        degree >= 0.6 ? '#1d4ed8' : degree >= 0.3 ? '#2563eb' : degree > 0 ? '#3b82f6' : '#94a3b8'
+      const background = degreeColor(degree)
+      const position = radialPosition(index, nodes.length, radius)
 
       return {
         id: String(node.id),
-        position: { x: radius * Math.cos(angle), y: radius * Math.sin(angle) },
+        position,
         data: {
           label: (
             <div className="text-center leading-tight">
@@ -85,7 +86,7 @@ export default function GraphVisualization({ nodes, edges, metrics }: Props) {
     })
 
     const nextEdges: Edge[] = edges.map((edge) => ({
-      id: `e${edge.source}-${edge.target}`,
+      id: edgeId(edge.source, edge.target),
       source: String(edge.source),
       target: String(edge.target),
       type: 'straight',
@@ -93,7 +94,7 @@ export default function GraphVisualization({ nodes, edges, metrics }: Props) {
       data: { shared_files: edge.shared_files ?? [] },
       style: {
         stroke: '#64748b',
-        strokeWidth: Math.max(1.5, Math.min(4, edge.weight)),
+        strokeWidth: edgeStrokeWidth(edge.weight),
       },
       label: `${edge.weight} tệp`,
       labelStyle: { fill: '#334155', fontSize: 11, fontWeight: 600 },
