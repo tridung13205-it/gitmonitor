@@ -25,25 +25,58 @@ frontend/
     AuthContext.tsx      # Quản lý trạng thái auth (JWT, user)
   lib/
     api.ts               # Axios client + JWT interceptor + lỗi 401
+    graph-view.ts        # Hàm thuần cho đồ thị (màu, độ dày, toạ độ, id cạnh)
+    graph-view.test.ts   # Test Vitest cho graph-view
   package.json
   next.config.js
   tailwind.config.js
   postcss.config.js
   tsconfig.json
+  vitest.config.ts
 ```
 
-## Cách chạy
+## Yêu cầu
+
+- Node.js 18.18 trở lên (khuyến nghị bản 20 LTS)
+- npm 9 trở lên
+
+## Cài đặt & chạy dev
 ```bash
-cd D:\DienToanDamMay\project\frontend
-npm install
+cd frontend
+npm ci
 npm run dev
 # Truy cập: http://localhost:3000
 ```
 
+## Build & chạy production
+```bash
+cd frontend
+npm ci
+npm run build
+npm run start
+```
+
+## Kiểm thử
+```bash
+cd frontend
+npm run test
+```
+
+## Biến môi trường
+- `NEXT_PUBLIC_API_URL`: địa chỉ backend mà trình duyệt gọi tới (ví dụ `http://localhost:8000`).
+- Đặt trong `.env.local` khi chạy local; không commit tệp này.
+
+> Quan trọng: biến `NEXT_PUBLIC_*` được **nhúng vào bundle lúc build**. Khi đổi
+> `NEXT_PUBLIC_API_URL`, phải **build lại** (`npm run build`) rồi deploy lại; chỉ sửa
+> biến môi trường trên server mà không build lại sẽ **không** có tác dụng.
+
+## Deploy
+- Bản deploy dùng backend FastAPI chạy trên Render; đặt `NEXT_PUBLIC_API_URL` bằng
+  URL công khai của backend Render ở bước build.
+
 ## Lưu ý
 - Cần backend đang chạy tại `http://localhost:8000`
-- Cấu hình `NEXT_PUBLIC_API_URL` trong `.env.local` nếu backend khác host
-- `npm install` tự cài React Flow từ package `reactflow`.
+- `npm ci` tự cài React Flow từ package `reactflow`.
 
 ## Trang web
 | Đường dẫn | Mô tả |
