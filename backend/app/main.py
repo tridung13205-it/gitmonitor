@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from app.config import settings
 from app.database import engine, Base
 from app.routers import auth, groups, members, repositories, stats, graph, metrics, export_csv
 
@@ -45,10 +46,18 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# CORS
+# Chỉ cho phép frontend đã khai báo; localhost chỉ dùng khi chạy môi trường phát triển/test.
+allowed_origins = [
+    origin.strip().rstrip("/")
+    for origin in settings.CORS_ORIGINS.split(",")
+    if origin.strip() and origin.strip() != "*"
+]
+if settings.ENV != "production":
+    allowed_origins.extend(["http://localhost:3000", "http://127.0.0.1:3000"])
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
