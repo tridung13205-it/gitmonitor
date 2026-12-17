@@ -1,6 +1,6 @@
 # Frontend Dockerfile — Multi-stage build
 # Stage 1: Build Next.js application
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN mkdir -p public && npm run build
 
 # Stage 2: Run application with Node.js (serve production build)
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 
 WORKDIR /app
 

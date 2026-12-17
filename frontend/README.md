@@ -37,7 +37,7 @@ frontend/
 
 ## Yêu cầu
 
-- Node.js 18.18 trở lên (khuyến nghị bản 20 LTS)
+- Node.js 22.12 trở lên (Next.js 16 và Vitest 5; CI/Docker dùng Node 22)
 - npm 9 trở lên
 
 ## Cài đặt & chạy dev
